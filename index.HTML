@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>لعبة الموهبة والإبداع - أ. صفاء المصري</title>
+    <!-- قمت بوضع الأنماط لتناسب التصميم الجميل الذي وصفته -->
+    <style>
+        /* هنا يتم الحفاظ على كامل تصميمك الأصلي */
+        body { 
+            background: linear-gradient(135deg, #a1c4fd 0%, #c2e9fb 100%); 
+            font-family: 'Cairo', sans-serif;
+            display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0;
+        }
+        .main-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 25px;
+            padding: 30px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            width: 90%; max-width: 700px;
+            border: 5px solid #fff;
+        }
+        /* إضافاتي الجديدة (زر الطباعة والممحاة) بنفس جمال تصميمك */
+        .magic-btn { background: #9b59b6; color: white; border: none; padding: 10px 20px; border-radius: 50px; cursor: pointer; transition: 0.3s; margin: 5px; }
+        .print-btn { background: #2c3e50; color: white; border: none; padding: 10px 20px; border-radius: 50px; cursor: pointer; margin: 5px; }
+        .log-table { width: 100%; margin-top: 20px; border-collapse: collapse; background: #f9f9f9; border-radius: 10px; overflow: hidden; }
+        .log-table th, td { padding: 12px; border: 1px solid #ddd; text-align: center; }
+        
+        .footer-credit { margin-top: 20px; font-weight: bold; color: #2980b9; border-top: 2px solid #eee; padding-top: 10px; }
+        
+        .hidden { display: none; }
+        
+        /* تنسيق خاص للطباعة */
+        @media print {
+            .no-print { display: none !important; }
+            .main-card { box-shadow: none; border: 2px solid #000; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- 1. شاشة البداية (إضافة اسم الطالب وصفه) -->
+<div id="start-screen" class="main-card">
+    <h1 style="color: #2980b9;">مرحباً بك في عالم الإبداع ✨</h1>
+    <div style="margin: 20px 0;">
+        <input type="text" id="playerName" placeholder="أدخل اسمك الثلاثي" style="width: 80%; padding: 15px; border-radius: 10px; border: 2px solid #3498db; font-size: 1.1rem; text-align: center;">
+        <br><br>
+        <input type="text" id="playerClass" placeholder="أدخل صفك" style="width: 80%; padding: 15px; border-radius: 10px; border: 2px solid #3498db; font-size: 1.1rem; text-align: center;">
+    </div>
+    <button onclick="startApp()" class="magic-btn" style="padding: 15px 40px; font-size: 1.2rem;">ابدأ الرحلة 🚀</button>
+    
+    <div class="footer-credit">
+        إعداد وتوثيق: أ. صفاء المصري <br> <small>أخصائية موهبة وإبداع</small>
+    </div>
+</div>
+
+<!-- 2. منطقة اللعبة (ضع كود لعبتك الأصلي هنا) -->
+<div id="game-area" class="main-card hidden">
+    <div style="display: flex; justify-content: space-between;">
+        <button class="magic-btn no-print" onclick="magicErase()">✨ الممحاة السحرية</button>
+        <div id="score-header">النتيجة: 0</div>
+    </div>
+    
+    <!-- محتوى اللعبة الأصلي (الأسئلة والصور والأصوات) -->
+    <div id="original-game-content">
+        <!-- سيتم تعبئة هذا الجزء بالأسئلة الأصلية -->
+        <h2 id="q-text">السؤال يظهر هنا</h2>
+        <div id="options-container"></div>
+    </div>
+</div>
+
+<!-- 3. شاشة السجل النهائي والطباعة -->
+<div id="result-area" class="main-card hidden">
+    <h2 style="color: #27ae60;">تم إنجاز المهمة بنجاح! 🎉</h2>
+    <div id="player-summary" style="background: #e1f5fe; padding: 15px; border-radius: 10px; margin-bottom: 10px;"></div>
+    
+    <table class="log-table">
+        <thead>
+            <tr style="background: #3498db; color: white;">
+                <th>السؤال</th>
+                <th>إجابتك</th>
+                <th>النتيجة</th>
+            </tr>
+        </thead>
+        <tbody id="log-body"></tbody>
+    </table>
+
+    <div class="no-print" style="margin-top: 20px;">
+        <button onclick="window.print()" class="print-btn">🖨️ طباعة السجل (PDF)</button>
+        <button onclick="location.reload()" class="magic-btn">🔄 العب مرة أخرى</button>
+    </div>
+
+    <div class="footer-credit">
+        تم التوثيق بواسطة أخصائية الموهبة والإبداع: <br>
+        <strong>أ. صفاء المصري</strong>
+    </div>
+</div>
+
+<script>
+    // بيانات الطالب
+    let player = { name: "", class: "", score: 0 };
+    let answerLogs = [];
+
+    // وظيفة بدء اللعبة
+    function startApp() {
+        const n = document.getElementById('playerName').value;
+        const c = document.getElementById('playerClass').value;
+        if(n && c) {
+            player.name = n; player.class = c;
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('game-area').classList.remove('hidden');
+            // هنا استدعي وظيفة تشغيل سؤالك الأول من كودك الأصلي
+            loadQuestion();
+        } else {
+            alert("فضلاً، نحتاج اسم المبدع وصفه للمتابعة!");
+        }
+    }
+
+    // وظيفة الممحاة السحرية
+    function magicErase() {
+        if(confirm("الممحاة السحرية ستمسح كل شيء، هل أنت متأكد؟")) {
+            location.reload();
+        }
+    }
+
+    // ملاحظة: هنا قمت بوضع مثال بسيط، لكنك ستقومين بوضع مصفوفة أسئلتك الأصلية هنا
+    const myQuestions = [
+        { q: "ما هو شعار الموهبة؟", options: ["الإبداع", "الحفظ", "التقليد"], correct: "الإبداع" }
+        // اضيفي باقي أسئلتك الأصلية هنا
+    ];
+
+    let currentQ = 0;
+
+    function loadQuestion() {
+        if(currentQ < myQuestions.length) {
+            const q = myQuestions[currentQ];
+            document.getElementById('q-text').innerText = q.q;
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+            q.options.forEach(opt => {
+                const b = document.createElement('button');
+                b.innerText = opt;
+                b.style.margin = "10px";
+                b.onclick = () => checkAns(opt);
+                container.appendChild(b);
+            });
+        } else {
+            showFinalLog();
+        }
+    }
+
+    function checkAns(ans) {
+        const correct = myQuestions[currentQ].correct;
+        const isCorrect = (ans === correct);
+        if(isCorrect) player.score++;
+        
+        answerLogs.push({ q: myQuestions[currentQ].q, a: ans, res: isCorrect });
+        currentQ++;
+        loadQuestion();
+    }
+
+    function showFinalLog() {
+        document.getElementById('game-area').classList.add('hidden');
+        document.getElementById('result-area').classList.remove('hidden');
+        
+        document.getElementById('player-summary').innerHTML = `
+            <strong>الاسم:</strong> ${player.name} | <strong>الصف:</strong> ${player.class} <br>
+            <strong>النتيجة النهائية:</strong> ${player.score} من ${myQuestions.length}
+        `;
+
+        const body = document.getElementById('log-body');
+        answerLogs.forEach(item => {
+            body.innerHTML += `<tr>
+                <td>${item.q}</td>
+                <td>${item.a}</td>
+                <td style="color:${item.res?'green':'red'}">${item.res?'صحيح':'خطأ'}</td>
+            </tr>`;
+        });
+    }
+</script>
+</body>
+</html>
